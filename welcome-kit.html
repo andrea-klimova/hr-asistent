@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome Kit — HR Asistent</title>
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <div id="header" data-page="welcome"></div>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>🎁 Welcome Kit</h1>
+      <p>Vítací stránka pro nového kolegu — vše důležité pro první dny na jednom místě.</p>
+    </div>
+
+    <!-- VIEW MODE -->
+    <div id="view-mode" style="display: none;">
+      <div class="form-card" style="background: linear-gradient(135deg, var(--primary-light) 0%, #FFF7ED 100%); border: none; text-align: center;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🎉</div>
+        <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">Vítej v týmu, <span id="v-jmeno"></span>!</h1>
+        <p style="font-size: 1.1rem; color: var(--text-muted);">
+          Jsme moc rádi, že jsi tady. Tato stránka ti pomůže zorientovat se v prvních dnech.
+        </p>
+      </div>
+
+      <div class="cards-grid" style="margin-top: 2rem;">
+        <div class="card" style="cursor: default;">
+          <div class="card-icon blue">👤</div>
+          <h3>Tvůj manažer</h3>
+          <p id="v-manazer"></p>
+          <p id="v-manazer-email" style="font-size: 0.85rem; margin-top: 0.5rem;"></p>
+        </div>
+        <div class="card" style="cursor: default;">
+          <div class="card-icon orange">🤝</div>
+          <h3>Tvůj buddy</h3>
+          <p id="v-buddy"></p>
+          <p id="v-buddy-email" style="font-size: 0.85rem; margin-top: 0.5rem;"></p>
+        </div>
+        <div class="card" style="cursor: default;">
+          <div class="card-icon green">📅</div>
+          <h3>První den</h3>
+          <p id="v-prvniden"></p>
+        </div>
+        <div class="card" style="cursor: default;">
+          <div class="card-icon purple">📍</div>
+          <h3>Kde nás najdeš</h3>
+          <p id="v-adresa"></p>
+        </div>
+      </div>
+
+      <div class="form-card" style="margin-top: 2rem;">
+        <h2 style="margin-bottom: 1rem;">💡 Praktické info</h2>
+        <div class="output-content" id="v-info"></div>
+      </div>
+
+      <div class="form-card" style="margin-top: 1.5rem;">
+        <h2 style="margin-bottom: 1rem;">🔗 Užitečné odkazy</h2>
+        <div id="v-odkazy"></div>
+      </div>
+
+      <div class="form-card" style="margin-top: 1.5rem; background: var(--primary-light); border-color: var(--primary);">
+        <h2 style="margin-bottom: 0.5rem;">💬 Máš otázku?</h2>
+        <p>Cokoli ti v prvních týdnech není jasné — napiš nám:</p>
+        <p style="margin-top: 0.75rem; font-weight: 600;" id="v-hr-kontakt"></p>
+      </div>
+
+      <div style="text-align: center; margin: 2rem 0;">
+        <button class="btn btn-secondary" onclick="window.location.href='welcome-kit.html'">
+          ← Zpět na editor
+        </button>
+      </div>
+    </div>
+
+    <!-- CREATE MODE -->
+    <div id="create-mode">
+      <div class="form-card">
+        <h2 style="margin-bottom: 1rem;">Údaje o nováčkovi</h2>
+        <div class="two-col">
+          <div class="form-group">
+            <label>Jméno *</label>
+            <input type="text" id="jmeno" placeholder="Jana">
+          </div>
+          <div class="form-group">
+            <label>Pozice</label>
+            <input type="text" id="pozice" placeholder="Marketing Specialist">
+          </div>
+          <div class="form-group">
+            <label>Manažer</label>
+            <input type="text" id="manazer" placeholder="Petr Novák">
+          </div>
+          <div class="form-group">
+            <label>Email manažera</label>
+            <input type="email" id="manazer-email" placeholder="petr@firma.cz">
+          </div>
+          <div class="form-group">
+            <label>Buddy</label>
+            <input type="text" id="buddy" placeholder="Kateřina Nová">
+          </div>
+          <div class="form-group">
+            <label>Email buddyho</label>
+            <input type="email" id="buddy-email" placeholder="katerina@firma.cz">
+          </div>
+        </div>
+
+        <h2 style="margin: 1.5rem 0 1rem;">První den</h2>
+        <div class="form-group">
+          <label>Kdy a kde se ohlásit</label>
+          <textarea id="prvniden" placeholder="Pondělí 1.6.2026 v 9:00 na recepci v 3. patře. Vyzvedne tě tvůj buddy."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Adresa kanceláře</label>
+          <input type="text" id="adresa" placeholder="Vinohradská 123, Praha 2">
+        </div>
+
+        <h2 style="margin: 1.5rem 0 1rem;">Praktické info</h2>
+        <div class="form-group">
+          <label>Co potřebuješ vědět</label>
+          <textarea id="info" placeholder="Dress code, parkování, oběd, slack kanály, dovolená, výplata..." style="min-height: 150px;"></textarea>
+        </div>
+
+        <h2 style="margin: 1.5rem 0 1rem;">Užitečné odkazy</h2>
+        <div class="form-group">
+          <label>Odkazy (jeden na řádek, formát: Název | URL)</label>
+          <textarea id="odkazy" placeholder="Intranet | https://intranet.firma.cz&#10;HR portál | https://hr.firma.cz&#10;Slack | https://firma.slack.com" style="min-height: 120px;"></textarea>
+        </div>
+
+        <h2 style="margin: 1.5rem 0 1rem;">HR kontakt</h2>
+        <div class="form-group">
+          <label>Komu napsat při otázkách</label>
+          <input type="text" id="hr-kontakt" placeholder="Andrea Klímová · andrea@firma.cz · +420 604 462 425">
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; margin-top: 2rem;">
+          <button class="btn btn-primary" onclick="saveAndPreview()">
+            <span>👁️ Náhled welcome kitu</span>
+          </button>
+          <button class="btn btn-accent" onclick="saveAndShare()">
+            <span>🔗 Uložit a získat odkaz</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer"></div>
+  <script src="app.js"></script>
+  <script>
+    let currentData = {};
+
+    const urlId = getQueryParam('id');
+    if (urlId) {
+      const stored = Storage.getWelcomeKit(urlId);
+      if (stored) {
+        renderViewMode(stored);
+      } else {
+        toast('Welcome kit nenalezen.', 'danger');
+      }
+    }
+
+    function collectData() {
+      return {
+        jmeno: document.getElementById('jmeno').value.trim(),
+        pozice: document.getElementById('pozice').value.trim(),
+        manazer: document.getElementById('manazer').value.trim(),
+        manazerEmail: document.getElementById('manazer-email').value.trim(),
+        buddy: document.getElementById('buddy').value.trim(),
+        buddyEmail: document.getElementById('buddy-email').value.trim(),
+        prvniden: document.getElementById('prvniden').value.trim(),
+        adresa: document.getElementById('adresa').value.trim(),
+        info: document.getElementById('info').value.trim(),
+        odkazy: document.getElementById('odkazy').value.trim(),
+        hrKontakt: document.getElementById('hr-kontakt').value.trim(),
+      };
+    }
+
+    function renderViewMode(data) {
+      document.getElementById('create-mode').style.display = 'none';
+      document.getElementById('view-mode').style.display = 'block';
+      document.getElementById('v-jmeno').textContent = data.jmeno || '';
+      document.getElementById('v-manazer').textContent = data.manazer || '—';
+      document.getElementById('v-manazer-email').textContent = data.manazerEmail || '';
+      document.getElementById('v-buddy').textContent = data.buddy || '—';
+      document.getElementById('v-buddy-email').textContent = data.buddyEmail || '';
+      document.getElementById('v-prvniden').textContent = data.prvniden || '—';
+      document.getElementById('v-adresa').textContent = data.adresa || '—';
+      document.getElementById('v-info').textContent = data.info || 'Žádné praktické info.';
+      document.getElementById('v-hr-kontakt').textContent = data.hrKontakt || '—';
+
+      const odkazyEl = document.getElementById('v-odkazy');
+      odkazyEl.innerHTML = '';
+      if (data.odkazy) {
+        data.odkazy.split('\n').forEach(line => {
+          const parts = line.split('|').map(p => p.trim());
+          if (parts.length === 2 && parts[0] && parts[1]) {
+            const a = document.createElement('a');
+            a.href = parts[1];
+            a.target = '_blank';
+            a.style.cssText = 'display: block; padding: 0.75rem; background: var(--bg); border-radius: 8px; margin-bottom: 0.5rem; text-decoration: none; color: var(--primary); font-weight: 500;';
+            a.textContent = '🔗 ' + parts[0];
+            odkazyEl.appendChild(a);
+          }
+        });
+      }
+    }
+
+    function saveAndPreview() {
+      currentData = collectData();
+      if (!currentData.jmeno) {
+        toast('Vyplň alespoň jméno.', 'danger');
+        return;
+      }
+      // Preview = render local
+      const previewWindow = window.open('', '_blank');
+      const id = 'preview-' + generateId();
+      Storage.saveWelcomeKit(id, currentData);
+      previewWindow.location.href = window.location.origin + window.location.pathname + '?id=' + id;
+    }
+
+    function saveAndShare() {
+      currentData = collectData();
+      if (!currentData.jmeno) {
+        toast('Vyplň alespoň jméno.', 'danger');
+        return;
+      }
+      const id = generateId();
+      Storage.saveWelcomeKit(id, currentData);
+      const url = window.location.origin + window.location.pathname + '?id=' + id;
+      copyToClipboard(url);
+      toast('Sdílecí odkaz zkopírován!', 'success');
+    }
+  </script>
+</body>
+</html>

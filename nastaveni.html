@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nastavení — HR Asistent</title>
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <div id="header" data-page="settings"></div>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>⚙️ Nastavení</h1>
+      <p>Nastav si AI klíč a uprav prompty podle svých potřeb. Vše se ukládá lokálně do tvého prohlížeče.</p>
+    </div>
+
+    <!-- API klíč -->
+    <div class="form-card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-bottom: 0.5rem;">🔑 OpenRouter API klíč</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Klíč získáš zdarma na <a href="https://openrouter.ai" target="_blank" style="color: var(--primary);">openrouter.ai</a>.
+        Klíč se ukládá pouze v tvém prohlížeči — nikam se neposílá.
+      </p>
+      <div class="form-group">
+        <label>API klíč</label>
+        <input type="password" id="apikey" placeholder="sk-or-v1-...">
+      </div>
+      <div class="form-group">
+        <label>AI model</label>
+        <select id="model">
+          <option value="openai/gpt-4o-mini">GPT-4o mini (rychlý, levný — doporučeno)</option>
+          <option value="openai/gpt-4o">GPT-4o (kvalitnější, dražší)</option>
+          <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (vyvážený)</option>
+          <option value="anthropic/claude-3-haiku">Claude 3 Haiku (rychlý)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="saveApi()">💾 Uložit</button>
+    </div>
+
+    <!-- Prompty -->
+    <div class="form-card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-bottom: 0.5rem;">✏️ Editor AI promptů</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+        Uprav prompty, podle kterých AI generuje texty. Použij <code>{nazev_pole}</code> pro vložení hodnoty z formuláře.
+      </p>
+
+      <div class="tabs">
+        <button class="tab active" data-prompt="inzerat">Inzerát</button>
+        <button class="tab" data-prompt="popisPozice">Popis pozice</button>
+        <button class="tab" data-prompt="welcomeEmail">Welcome e-mail</button>
+        <button class="tab" data-prompt="oznameni">Oznámení</button>
+        <button class="tab" data-prompt="onboarding">Onboarding plán</button>
+        <button class="tab" data-prompt="checklist">Checklist</button>
+      </div>
+
+      <div class="form-group">
+        <label>Prompt — <span id="prompt-name">Inzerát</span></label>
+        <textarea id="prompt-editor" style="min-height: 400px; font-family: 'Courier New', monospace; font-size: 0.85rem;"></textarea>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button class="btn btn-primary" onclick="savePrompt()">💾 Uložit prompt</button>
+        <button class="btn btn-secondary" onclick="resetPrompt()">🔄 Obnovit výchozí</button>
+      </div>
+    </div>
+
+    <!-- Test -->
+    <div class="form-card" style="margin-bottom: 1.5rem;">
+      <h2 style="margin-bottom: 0.5rem;">🧪 Test připojení</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Zkus, jestli je vše správně nastaveno. AI by měla odpovědět "Ahoj!".
+      </p>
+      <button class="btn btn-secondary" onclick="testConnection()">▶️ Spustit test</button>
+      <div id="test-result" style="margin-top: 1rem;"></div>
+    </div>
+
+    <!-- Reset -->
+    <div class="form-card" style="background: #FEF2F2; border-color: #FECACA;">
+      <h2 style="margin-bottom: 0.5rem;">⚠️ Smazat všechna data</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Smaže API klíč, upravené prompty, FAQ a uložené onboarding plány.
+      </p>
+      <button class="btn btn-danger" onclick="resetAll()">🗑️ Smazat vše</button>
+    </div>
+  </div>
+
+  <div id="footer"></div>
+  <script src="app.js"></script>
+  <script>
+    // Načíst hodnoty
+    document.getElementById('apikey').value = Storage.getApiKey();
+    document.getElementById('model').value = Storage.getModel();
+
+    let currentPromptKey = 'inzerat';
+    const promptNames = {
+      inzerat: 'Inzerát',
+      popisPozice: 'Popis pozice',
+      welcomeEmail: 'Welcome e-mail',
+      oznameni: 'Oznámení',
+      onboarding: 'Onboarding plán',
+      checklist: 'Checklist',
+    };
+
+    function loadPrompt(key) {
+      currentPromptKey = key;
+      document.getElementById('prompt-name').textContent = promptNames[key];
+      document.getElementById('prompt-editor').value = getPrompt(key);
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        loadPrompt(tab.dataset.prompt);
+      });
+    });
+
+    loadPrompt('inzerat');
+
+    function saveApi() {
+      Storage.setApiKey(document.getElementById('apikey').value.trim());
+      Storage.setModel(document.getElementById('model').value);
+      toast('Nastavení uloženo', 'success');
+    }
+
+    function savePrompt() {
+      const value = document.getElementById('prompt-editor').value;
+      Storage.setPrompt(currentPromptKey, value);
+      toast('Prompt uložen', 'success');
+    }
+
+    function resetPrompt() {
+      if (confirm('Obnovit výchozí prompt?')) {
+        localStorage.removeItem('hr-prompt-' + currentPromptKey);
+        document.getElementById('prompt-editor').value = defaultPrompts[currentPromptKey] || '';
+        toast('Obnoveno', 'success');
+      }
+    }
+
+    async function testConnection() {
+      const result = document.getElementById('test-result');
+      result.innerHTML = '<span class="loading"></span> Testuji...';
+      try {
+        const response = await callAI('Odpověz jedním slovem: "Ahoj!"', 'Pozdrav.');
+        result.innerHTML = `<div style="background: #ECFDF5; border: 1px solid #6EE7B7; padding: 1rem; border-radius: 8px;"><strong>✅ Připojení funguje</strong><br>Odpověď AI: ${response}</div>`;
+      } catch (err) {
+        result.innerHTML = `<div style="background: #FEF2F2; border: 1px solid #FECACA; padding: 1rem; border-radius: 8px;"><strong>❌ Chyba</strong><br>${err.message}</div>`;
+      }
+    }
+
+    function resetAll() {
+      if (confirm('Opravdu smazat VŠECHNA data? Tuto akci nelze vrátit.')) {
+        localStorage.clear();
+        toast('Vše smazáno', 'success');
+        setTimeout(() => window.location.reload(), 1000);
+      }
+    }
+  </script>
+</body>
+</html>

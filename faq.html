@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ pro zaměstnance — HR Asistent</title>
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <div id="header" data-page="faq"></div>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>💡 Často kladené otázky</h1>
+      <p>Najdi odpověď na běžné dotazy o dovolené, mzdě, benefitech a dalších HR tématech.</p>
+    </div>
+
+    <input type="text" class="search-box" id="search" placeholder="🔍 Hledat v otázkách...">
+
+    <div id="faq-list"></div>
+
+    <div style="text-align: center; margin: 3rem 0 1rem;">
+      <button class="btn btn-secondary" onclick="toggleAdmin()">⚙️ Editovat FAQ (admin)</button>
+    </div>
+
+    <!-- Admin sekce -->
+    <div id="admin" style="display: none; margin-top: 2rem;">
+      <div class="form-card">
+        <h2 style="margin-bottom: 1rem;">✏️ Editor FAQ</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+          Změny se ukládají automaticky do tvého prohlížeče (localStorage).
+        </p>
+        <div id="admin-list"></div>
+        <button class="btn btn-primary" onclick="addItem()" style="margin-top: 1rem;">+ Přidat otázku</button>
+        <button class="btn btn-danger" onclick="resetFAQ()" style="margin-top: 1rem; margin-left: 0.5rem;">🔄 Obnovit výchozí</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer"></div>
+  <script src="app.js"></script>
+  <script>
+    let faqData = Storage.getFAQ();
+
+    function renderFAQ() {
+      const search = document.getElementById('search').value.toLowerCase();
+      const list = document.getElementById('faq-list');
+      list.innerHTML = '';
+
+      const filtered = faqData.filter(item =>
+        !search || item.q.toLowerCase().includes(search) || item.a.toLowerCase().includes(search)
+      );
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 2rem;">Žádný výsledek pro "' + search + '".</p>';
+        return;
+      }
+
+      filtered.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'faq-item';
+        div.innerHTML = `
+          <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+            <span>${item.q}</span>
+            <span class="faq-icon">+</span>
+          </div>
+          <div class="faq-answer">${item.a}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function renderAdmin() {
+      const list = document.getElementById('admin-list');
+      list.innerHTML = '';
+      faqData.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.style.cssText = 'border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; background: var(--bg);';
+        div.innerHTML = `
+          <div class="form-group">
+            <label>Otázka ${i + 1}</label>
+            <input type="text" value="${item.q.replace(/"/g, '&quot;')}" onchange="updateItem(${i}, 'q', this.value)">
+          </div>
+          <div class="form-group">
+            <label>Odpověď</label>
+            <textarea onchange="updateItem(${i}, 'a', this.value)">${item.a}</textarea>
+          </div>
+          <button class="btn btn-danger" onclick="removeItem(${i})">× Odebrat</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function updateItem(i, field, value) {
+      faqData[i][field] = value;
+      Storage.setFAQ(faqData);
+      renderFAQ();
+      toast('Uloženo', 'success');
+    }
+
+    function removeItem(i) {
+      if (confirm('Opravdu odebrat tuto otázku?')) {
+        faqData.splice(i, 1);
+        Storage.setFAQ(faqData);
+        renderFAQ();
+        renderAdmin();
+        toast('Odebráno', 'success');
+      }
+    }
+
+    function addItem() {
+      faqData.push({ q: 'Nová otázka', a: 'Nová odpověď.' });
+      Storage.setFAQ(faqData);
+      renderFAQ();
+      renderAdmin();
+    }
+
+    function resetFAQ() {
+      if (confirm('Opravdu obnovit výchozí FAQ? Všechny tvoje úpravy se ztratí.')) {
+        localStorage.removeItem('hr-faq');
+        faqData = Storage.getFAQ();
+        renderFAQ();
+        renderAdmin();
+        toast('Obnoveno', 'success');
+      }
+    }
+
+    function toggleAdmin() {
+      const admin = document.getElementById('admin');
+      const visible = admin.style.display !== 'none';
+      admin.style.display = visible ? 'none' : 'block';
+      if (!visible) {
+        renderAdmin();
+        admin.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    document.getElementById('search').addEventListener('input', renderFAQ);
+    renderFAQ();
+  </script>
+</body>
+</html>

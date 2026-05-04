@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding Builder — HR Asistent</title>
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <div id="header" data-page="onboarding"></div>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>🎯 Onboarding Builder</h1>
+      <p>Vytvořte personalizovaný 90denní adaptační plán a sdílejte URL s novým kolegou.</p>
+    </div>
+
+    <!-- VIEW MODE: zobrazení existujícího plánu -->
+    <div id="view-mode" style="display: none;">
+      <div class="form-card" style="background: linear-gradient(135deg, var(--primary-light) 0%, #FFF7ED 100%); border: none;">
+        <h2 style="margin-bottom: 0.5rem;">👋 Vítej, <span id="view-jmeno"></span>!</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">
+          <strong>Pozice:</strong> <span id="view-pozice"></span> ·
+          <strong>Datum nástupu:</strong> <span id="view-datum"></span>
+        </p>
+        <p>
+          <strong>Tvůj manažer:</strong> <span id="view-manazer"></span><br>
+          <strong>Tvůj buddy:</strong> <span id="view-buddy"></span>
+        </p>
+      </div>
+
+      <h2 style="margin: 2rem 0 1rem;">📅 Tvůj 90denní plán</h2>
+      <div id="view-plan"></div>
+
+      <h2 style="margin: 2rem 0 1rem;">✅ Checklist úkolů na první týden</h2>
+      <div class="form-card">
+        <ul class="checklist" id="view-checklist"></ul>
+      </div>
+
+      <div style="text-align: center; margin: 2rem 0;">
+        <button class="btn btn-secondary" onclick="window.location.href='onboarding.html'">
+          ← Zpět na Onboarding Builder
+        </button>
+      </div>
+    </div>
+
+    <!-- CREATE MODE: formulář -->
+    <div id="create-mode">
+      <div class="form-card">
+        <div class="two-col">
+          <div class="form-group">
+            <label>Jméno nového kolegy *</label>
+            <input type="text" id="jmeno" placeholder="Jana Nováková">
+          </div>
+          <div class="form-group">
+            <label>Pozice *</label>
+            <input type="text" id="pozice" placeholder="Marketing Specialist">
+          </div>
+          <div class="form-group">
+            <label>Oddělení</label>
+            <input type="text" id="oddeleni" placeholder="Marketing">
+          </div>
+          <div class="form-group">
+            <label>Datum nástupu</label>
+            <input type="date" id="datum">
+          </div>
+          <div class="form-group">
+            <label>Manažer</label>
+            <input type="text" id="manazer" placeholder="Petr Marketing Manager">
+          </div>
+          <div class="form-group">
+            <label>Buddy</label>
+            <input type="text" id="buddy" placeholder="Kateřina Senior Specialist">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Speciální cíle pro prvních 90 dní</label>
+          <textarea id="cile" placeholder="Co by měl/a do 3 měsíců umět nebo mít hotovo? Klidně odrážkami..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="generatePlan()">
+          <span>✨ Vygenerovat onboarding plán</span>
+        </button>
+      </div>
+
+      <div class="output-card" id="output-card" style="display: none;">
+        <h2>
+          <span>✅ Plán je hotový</span>
+          <div style="display: flex; gap: 0.5rem;">
+            <button class="btn btn-accent" onclick="shareLink()">🔗 Získat sdílecí odkaz</button>
+            <button class="btn btn-secondary" onclick="copyOutput()">📋 Zkopírovat text</button>
+          </div>
+        </h2>
+        <div id="result-plan"></div>
+        <h3 style="margin: 1.5rem 0 0.75rem;">Checklist úkolů</h3>
+        <div id="result-checklist" class="output-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer"></div>
+  <script src="app.js"></script>
+  <script>
+    let currentPlan = null;
+    let currentChecklist = null;
+    let currentData = {};
+
+    // Pokud je v URL ?id=xxx, zobraz uložený plán
+    const urlId = getQueryParam('id');
+    if (urlId) {
+      const stored = Storage.getOnboarding(urlId);
+      if (stored) {
+        renderViewMode(stored);
+      } else {
+        toast('Onboarding plán nenalezen. Možná byl vytvořen na jiném zařízení.', 'danger');
+      }
+    }
+
+    function renderViewMode(data) {
+      document.getElementById('create-mode').style.display = 'none';
+      document.getElementById('view-mode').style.display = 'block';
+      document.getElementById('view-jmeno').textContent = data.jmeno || '';
+      document.getElementById('view-pozice').textContent = data.pozice || '—';
+      document.getElementById('view-datum').textContent = data.datum || '—';
+      document.getElementById('view-manazer').textContent = data.manazer || '—';
+      document.getElementById('view-buddy').textContent = data.buddy || '—';
+
+      document.getElementById('view-plan').innerHTML = renderPhases(data.plan);
+
+      // Checklist
+      const ul = document.getElementById('view-checklist');
+      ul.innerHTML = '';
+      const tasks = parseChecklist(data.checklist);
+      tasks.forEach((task, i) => {
+        const li = document.createElement('li');
+        const checked = (data.checklistDone && data.checklistDone[i]) ? 'checked' : '';
+        if (checked) li.classList.add('done');
+        li.innerHTML = `
+          <input type="checkbox" id="task-${i}" ${checked}>
+          <label for="task-${i}">${task}</label>
+        `;
+        const cb = li.querySelector('input');
+        cb.addEventListener('change', () => {
+          if (!data.checklistDone) data.checklistDone = {};
+          data.checklistDone[i] = cb.checked;
+          li.classList.toggle('done', cb.checked);
+          Storage.saveOnboarding(urlId, data);
+        });
+        ul.appendChild(li);
+      });
+    }
+
+    function parseChecklist(text) {
+      if (!text) return [];
+      return text.split('\n')
+        .map(line => line.trim())
+        .filter(line => line.startsWith('-') || line.startsWith('•') || line.match(/^\d+\./))
+        .map(line => line.replace(/^[-•]\s*/, '').replace(/^\d+\.\s*/, ''));
+    }
+
+    function renderPhases(planText) {
+      if (!planText) return '<p style="color: var(--text-muted);">Plán nedostupný.</p>';
+      // Rozdelit podle ## nadpisů
+      const phases = planText.split(/^##\s*/m).filter(p => p.trim());
+      return phases.map(phase => {
+        const lines = phase.split('\n');
+        const title = lines[0].trim();
+        const body = lines.slice(1).join('\n').trim();
+        return `
+          <div class="phase">
+            <h3>${title}</h3>
+            <div style="white-space: pre-wrap;">${body}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function generatePlan() {
+      const btn = event.target.closest('button');
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading"></span> <span>Generuji...</span>';
+
+      try {
+        currentData = {
+          jmeno: document.getElementById('jmeno').value.trim(),
+          pozice: document.getElementById('pozice').value.trim(),
+          oddeleni: document.getElementById('oddeleni').value.trim(),
+          manazer: document.getElementById('manazer').value.trim(),
+          buddy: document.getElementById('buddy').value.trim(),
+          datum: document.getElementById('datum').value,
+          cile: document.getElementById('cile').value.trim(),
+        };
+
+        if (!currentData.jmeno || !currentData.pozice) {
+          toast('Vyplň alespoň jméno a pozici.', 'danger');
+          return;
+        }
+
+        // 1. Plán
+        const planPrompt = fillPrompt(getPrompt('onboarding'), currentData);
+        currentPlan = await callAI(planPrompt, 'Vytvoř plán podle zadání.');
+
+        // 2. Checklist
+        const clPrompt = fillPrompt(getPrompt('checklist'), currentData);
+        currentChecklist = await callAI(clPrompt, 'Vytvoř checklist podle zadání.');
+
+        currentData.plan = currentPlan;
+        currentData.checklist = currentChecklist;
+
+        document.getElementById('result-plan').innerHTML = renderPhases(currentPlan);
+        document.getElementById('result-checklist').textContent = currentChecklist;
+        document.getElementById('output-card').style.display = 'block';
+        document.getElementById('output-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        toast(err.message, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }
+    }
+
+    function shareLink() {
+      const id = generateId();
+      Storage.saveOnboarding(id, currentData);
+      const url = window.location.origin + window.location.pathname + '?id=' + id;
+      copyToClipboard(url);
+      toast('Sdílecí odkaz zkopírován!', 'success');
+    }
+
+    function copyOutput() {
+      const text = `${currentPlan}\n\n## Checklist\n${currentChecklist}`;
+      copyToClipboard(text);
+    }
+  </script>
+</body>
+</html>

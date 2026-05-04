@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generátor textů — HR Asistent</title>
+  <link rel="stylesheet" href="styl.css">
+</head>
+<body>
+  <div id="header" data-page="generator"></div>
+
+  <div class="container">
+    <div class="page-header">
+      <h1>📝 Generátor textů</h1>
+      <p>Vygenerujte profesionální HR text za pár sekund. AI ho napíše za vás, vy si ho stačí upravit.</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="inzerat">Pracovní inzerát</button>
+      <button class="tab" data-tab="popisPozice">Popis pozice</button>
+      <button class="tab" data-tab="welcomeEmail">Welcome e-mail</button>
+      <button class="tab" data-tab="oznameni">Interní oznámení</button>
+    </div>
+
+    <div class="form-card">
+      <!-- INZERÁT -->
+      <div class="tab-panel" data-panel="inzerat">
+        <div class="two-col">
+          <div class="form-group">
+            <label>Pozice *</label>
+            <input type="text" id="inzerat-pozice" placeholder="např. Marketing Specialist">
+          </div>
+          <div class="form-group">
+            <label>Oddělení</label>
+            <input type="text" id="inzerat-oddeleni" placeholder="Marketing">
+          </div>
+          <div class="form-group">
+            <label>Typ úvazku</label>
+            <select id="inzerat-uvazek">
+              <option>HPP — plný úvazek</option>
+              <option>HPP — částečný úvazek</option>
+              <option>DPP / DPČ</option>
+              <option>Externí spolupráce / IČO</option>
+              <option>Stáž / Brigáda</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Lokalita</label>
+            <input type="text" id="inzerat-lokalita" placeholder="Praha (hybrid)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Plat (volitelné)</label>
+          <input type="text" id="inzerat-plat" placeholder="45 000 - 60 000 Kč">
+        </div>
+        <div class="form-group">
+          <label>Klíčové úkoly *</label>
+          <textarea id="inzerat-ukoly" placeholder="Co bude člověk dělat? Stručně, můžeš odrážkami nebo větami..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Požadavky na kandidáta</label>
+          <textarea id="inzerat-pozadavky" placeholder="Co očekáváš od kandidáta? Zkušenosti, dovednosti, vlastnosti..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Benefity</label>
+          <textarea id="inzerat-benefity" placeholder="5 týdnů dovolené, sick days, flexibilní pracovní doba, vzdělávací rozpočet..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="generate('inzerat')">
+          <span>✨ Vygenerovat inzerát</span>
+        </button>
+      </div>
+
+      <!-- POPIS POZICE -->
+      <div class="tab-panel" data-panel="popisPozice" style="display: none;">
+        <div class="two-col">
+          <div class="form-group">
+            <label>Pozice *</label>
+            <input type="text" id="popisPozice-pozice" placeholder="Marketing Specialist">
+          </div>
+          <div class="form-group">
+            <label>Oddělení</label>
+            <input type="text" id="popisPozice-oddeleni" placeholder="Marketing">
+          </div>
+          <div class="form-group">
+            <label>Nadřízený</label>
+            <input type="text" id="popisPozice-nadrizeny" placeholder="Marketing Manager">
+          </div>
+          <div class="form-group">
+            <label>Typ úvazku</label>
+            <input type="text" id="popisPozice-uvazek" placeholder="HPP">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Klíčové úkoly *</label>
+          <textarea id="popisPozice-ukoly" placeholder="Co má člověk dělat? Klíčové činnosti..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Požadavky</label>
+          <textarea id="popisPozice-pozadavky" placeholder="Vzdělání, zkušenosti, dovednosti..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="generate('popisPozice')">
+          <span>✨ Vygenerovat popis pozice</span>
+        </button>
+      </div>
+
+      <!-- WELCOME EMAIL -->
+      <div class="tab-panel" data-panel="welcomeEmail" style="display: none;">
+        <div class="two-col">
+          <div class="form-group">
+            <label>Jméno nového kolegy *</label>
+            <input type="text" id="welcomeEmail-jmeno" placeholder="Jana Nováková">
+          </div>
+          <div class="form-group">
+            <label>Pozice *</label>
+            <input type="text" id="welcomeEmail-pozice" placeholder="Marketing Specialist">
+          </div>
+          <div class="form-group">
+            <label>Datum nástupu</label>
+            <input type="date" id="welcomeEmail-datum">
+          </div>
+          <div class="form-group">
+            <label>Manažer</label>
+            <input type="text" id="welcomeEmail-manazer" placeholder="Petr Marketing Manager">
+          </div>
+          <div class="form-group">
+            <label>Buddy</label>
+            <input type="text" id="welcomeEmail-buddy" placeholder="Kateřina Senior Specialist">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Speciální poznámky / kontext</label>
+          <textarea id="welcomeEmail-poznamky" placeholder="Vegetarián, alergie, parkování v garáži, dress code..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="generate('welcomeEmail')">
+          <span>✨ Vygenerovat welcome e-mail</span>
+        </button>
+      </div>
+
+      <!-- OZNÁMENÍ -->
+      <div class="tab-panel" data-panel="oznameni" style="display: none;">
+        <div class="form-group">
+          <label>Typ oznámení *</label>
+          <select id="oznameni-typ">
+            <option>Nástup nového kolegy</option>
+            <option>Povýšení / nová role</option>
+            <option>Narození dítěte</option>
+            <option>Svatba</option>
+            <option>Rozloučení / odchod kolegy</option>
+            <option>Pracovní výročí</option>
+            <option>Úspěch týmu / projektu</option>
+          </select>
+        </div>
+        <div class="two-col">
+          <div class="form-group">
+            <label>Jméno *</label>
+            <input type="text" id="oznameni-jmeno" placeholder="Jana Nováková">
+          </div>
+          <div class="form-group">
+            <label>Pozice / oddělení</label>
+            <input type="text" id="oznameni-pozice" placeholder="Marketing Specialist">
+          </div>
+          <div class="form-group">
+            <label>Datum</label>
+            <input type="date" id="oznameni-datum">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Detaily / kontext</label>
+          <textarea id="oznameni-detaily" placeholder="Specifika: po jaké pozici nastupuje, co dokázal/a, kam míří..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="generate('oznameni')">
+          <span>✨ Vygenerovat oznámení</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="output-card" id="output-card" style="display: none;">
+      <h2>
+        <span>✅ Výsledek</span>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-secondary" onclick="copyOutput()">📋 Zkopírovat</button>
+          <button class="btn btn-secondary" onclick="downloadOutput()">📥 Stáhnout</button>
+        </div>
+      </h2>
+      <div class="output-content" id="output-content"></div>
+    </div>
+  </div>
+
+  <div id="footer"></div>
+  <script src="app.js"></script>
+  <script>
+    let currentTab = 'inzerat';
+    let currentOutput = '';
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+        tab.classList.add('active');
+        currentTab = tab.dataset.tab;
+        document.querySelector(`[data-panel="${currentTab}"]`).style.display = 'block';
+      });
+    });
+
+    async function generate(type) {
+      const btn = event.target.closest('button');
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading"></span> <span>Generuji...</span>';
+
+      try {
+        const fields = {
+          inzerat: ['pozice', 'oddeleni', 'uvazek', 'lokalita', 'plat', 'ukoly', 'pozadavky', 'benefity'],
+          popisPozice: ['pozice', 'oddeleni', 'nadrizeny', 'uvazek', 'ukoly', 'pozadavky'],
+          welcomeEmail: ['jmeno', 'pozice', 'datum', 'manazer', 'buddy', 'poznamky'],
+          oznameni: ['typ', 'jmeno', 'pozice', 'datum', 'detaily'],
+        };
+
+        const values = {};
+        for (const f of fields[type]) {
+          const el = document.getElementById(`${type}-${f}`);
+          values[f] = el ? el.value.trim() : '';
+        }
+
+        const systemPrompt = fillPrompt(getPrompt(type), values);
+        const userPrompt = 'Vytvoř text podle zadání výše.';
+
+        const result = await callAI(systemPrompt, userPrompt);
+        currentOutput = result;
+
+        document.getElementById('output-content').textContent = result;
+        document.getElementById('output-card').style.display = 'block';
+        document.getElementById('output-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        toast(err.message, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }
+    }
+
+    function copyOutput() {
+      copyToClipboard(currentOutput);
+    }
+
+    function downloadOutput() {
+      const filenames = {
+        inzerat: 'pracovni-inzerat.txt',
+        popisPozice: 'popis-pozice.txt',
+        welcomeEmail: 'welcome-email.txt',
+        oznameni: 'oznameni.txt',
+      };
+      downloadText(currentOutput, filenames[currentTab] || 'text.txt');
+    }
+  </script>
+</body>
+</html>
