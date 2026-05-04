@@ -4,7 +4,7 @@
 const Storage = {
   getApiKey: () => localStorage.getItem('hr-api-key') || '',
   setApiKey: (key) => localStorage.setItem('hr-api-key', key),
-  getModel: () => localStorage.getItem('hr-model') || 'openai/gpt-4o-mini',
+  getModel: () => localStorage.getItem('hr-model') || 'meta-llama/llama-3.3-70b-instruct:free',
   setModel: (m) => localStorage.setItem('hr-model', m),
   getPrompt: (key) => localStorage.getItem('hr-prompt-' + key) || '',
   setPrompt: (key, val) => localStorage.setItem('hr-prompt-' + key, val),

@@ -29,10 +29,18 @@
       <div class="form-group">
         <label>AI model</label>
         <select id="model">
-          <option value="openai/gpt-4o-mini">GPT-4o mini (rychlý, levný — doporučeno)</option>
-          <option value="openai/gpt-4o">GPT-4o (kvalitnější, dražší)</option>
-          <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet (vyvážený)</option>
-          <option value="anthropic/claude-3-haiku">Claude 3 Haiku (rychlý)</option>
+          <optgroup label="🆓 ZDARMA (doporučeno pro ladění)">
+            <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B — zdarma, kvalitní</option>
+            <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash — zdarma, rychlý</option>
+            <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 — zdarma, výborný na češtinu</option>
+            <option value="qwen/qwen-2.5-72b-instruct:free">Qwen 2.5 72B — zdarma</option>
+          </optgroup>
+          <optgroup label="💰 Placené (kvalitnější výsledky)">
+            <option value="openai/gpt-4o-mini">GPT-4o mini (rychlý, levný)</option>
+            <option value="openai/gpt-4o">GPT-4o (kvalitnější)</option>
+            <option value="anthropic/claude-3.5-sonnet">Claude 3.5 Sonnet</option>
+            <option value="anthropic/claude-3-haiku">Claude 3 Haiku</option>
+          </optgroup>
         </select>
       </div>
       <button class="btn btn-primary" onclick="saveApi()">💾 Uložit</button>
